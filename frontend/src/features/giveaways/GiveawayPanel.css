@@ -1,0 +1,11 @@
+.giveaway-panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--yg-space-3);
+}
+.giveaway-panel h2 {
+  margin: 0;
+}
+.giveaway-panel__error {
+  color: var(--yg-danger-text);
+}
