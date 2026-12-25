@@ -22,6 +22,7 @@ export default function GiveawayPanel({
   const [interestRecorded, setInterestRecorded] = useState(
     Boolean(viewerActions?.interest),
   );
+
   const selectedInterest = interests.find((interest) => interest.selected);
   const selectedRecipientId =
     selectedInterest?.user_id ?? listing?.selected_recipient_id ?? null;
@@ -30,6 +31,7 @@ export default function GiveawayPanel({
     if (!isOwner || !listing?.id) return undefined;
 
     let active = true;
+
     api
       .listInterests(listing.id, accessToken)
       .then((items) => {
@@ -41,6 +43,7 @@ export default function GiveawayPanel({
       .finally(() => {
         if (active) setLoading(false);
       });
+
     return () => {
       active = false;
     };
@@ -49,6 +52,7 @@ export default function GiveawayPanel({
   async function runAction(action, operation) {
     setBusyAction(action);
     setError("");
+
     try {
       await operation();
     } catch (requestError) {
@@ -75,6 +79,7 @@ export default function GiveawayPanel({
   async function selectRecipient(userId) {
     await runAction(`select:${userId}`, async () => {
       const selected = await api.selectRecipient(listing.id, userId, accessToken);
+
       setInterests((current) =>
         current.map((interest) =>
           interest.user_id === selected.user_id
@@ -95,6 +100,7 @@ export default function GiveawayPanel({
   async function cancelSelection() {
     await runAction("cancel", async () => {
       await api.cancelSelection(listing.id, accessToken);
+
       setInterests((current) =>
         current.map((interest) => ({ ...interest, selected: false })),
       );
@@ -104,12 +110,15 @@ export default function GiveawayPanel({
   if (!listing || listing.type !== "giveaway") return null;
 
   if (isOwner) {
-    if (loading) return <p role="status">Loading interested people...</p>;
-    if (error) return <p role="alert">{error}</p>;
+    if (loading) {
+      return <p role="status">Loading interested people...</p>;
+    }
+
     return (
       <section className="giveaway-panel" aria-labelledby="giveaway-interests-heading">
         <h2 id="giveaway-interests-heading">Interested people</h2>
         <Badge variant="giveaway">Give away</Badge>
+
         <GiveawayInterestList
           interests={interests}
           selectedRecipientId={selectedRecipientId}
@@ -117,6 +126,7 @@ export default function GiveawayPanel({
           onHandover={handover}
           onCancelSelection={cancelSelection}
           busyAction={busyAction}
+          error={error}
         />
       </section>
     );
@@ -150,10 +160,12 @@ export default function GiveawayPanel({
       {interestRecorded ? (
         <>
           <strong>Interest recorded</strong>
+
           <Button
             variant="outline"
             onClick={withdrawInterest}
             loading={busyAction === "withdraw"}
+            disabled={Boolean(busyAction)}
           >
             Withdraw interest
           </Button>
@@ -171,15 +183,17 @@ export default function GiveawayPanel({
               note.length > 300 ? "Note must be 300 characters or fewer" : undefined
             }
           />
+
           {error ? (
             <p role="alert" className="giveaway-panel__error">
               {error}
             </p>
           ) : null}
+
           <Button
             onClick={expressInterest}
             loading={busyAction === "interest"}
-            disabled={note.length > 300}
+            disabled={note.length > 300 || Boolean(busyAction)}
           >
             I'm interested
           </Button>

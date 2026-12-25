@@ -8,49 +8,90 @@ export default function GiveawayInterestList({
   onHandover,
   onCancelSelection,
   busyAction,
+  error,
 }) {
+  const hasSelection = selectedRecipientId != null;
+  const isBusy = Boolean(busyAction);
+
   if (interests.length === 0) {
     return (
-      <EmptyState
-        title="No interested people"
-        description="Share the listing to find another student."
-      />
+      <>
+        {error ? (
+          <p role="alert" className="giveaway-interest-list__error">
+            {error}
+          </p>
+        ) : null}
+
+        <EmptyState
+          title="No interested people"
+          description="Share the listing to find another student."
+        />
+      </>
     );
   }
 
   return (
     <div className="giveaway-interest-list">
-      {interests.map((interest) => (
-        <Card variant="person" key={interest.id}>
-          <div className="giveaway-interest-list__row">
-            <div>
-              <strong>{interest.display_name || `User ${interest.user_id}`}</strong>
-              {interest.note ? <p>{interest.note}</p> : null}
-            </div>
-            {interest.selected ? (
-              <Badge variant="accepted">Selected</Badge>
-            ) : (
-              <Button
-                size="small"
-                onClick={() => onSelectRecipient?.(interest.user_id)}
-                loading={busyAction === `select:${interest.user_id}`}
-              >
-                Choose
-              </Button>
-            )}
-          </div>
-        </Card>
-      ))}
+      {error ? (
+        <p role="alert" className="giveaway-interest-list__error">
+          {error}
+        </p>
+      ) : null}
 
-      {selectedRecipientId ? (
+      <div className="giveaway-interest-list__items">
+        {interests.map((interest) => {
+          const isSelected =
+            interest.selected ||
+            (selectedRecipientId != null &&
+              String(interest.user_id) === String(selectedRecipientId));
+
+          return (
+            <Card
+              variant="exchange"
+              padding="medium"
+              selected={isSelected}
+              key={interest.id ?? interest.user_id}
+            >
+              <div className="giveaway-interest-list__row">
+                <div className="giveaway-interest-list__person">
+                  <strong>{interest.display_name || `User ${interest.user_id}`}</strong>
+
+                  {interest.note ? <p>{interest.note}</p> : null}
+                </div>
+
+                {isSelected ? (
+                  <Badge variant="accepted">Selected</Badge>
+                ) : (
+                  <Button
+                    size="small"
+                    onClick={() => onSelectRecipient?.(interest.user_id)}
+                    loading={busyAction === `select:${interest.user_id}`}
+                    disabled={isBusy || hasSelection}
+                  >
+                    Choose
+                  </Button>
+                )}
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      {hasSelection ? (
         <div className="giveaway-interest-list__actions">
-          <Button onClick={onHandover} loading={busyAction === "handover"}>
+          <Button
+            onClick={onHandover}
+            loading={busyAction === "handover"}
+            disabled={isBusy}
+          >
             Mark as given
           </Button>
+
           <Button
             variant="outline"
             onClick={onCancelSelection}
             loading={busyAction === "cancel"}
+            disabled={isBusy}
           >
             Cancel selection
           </Button>
