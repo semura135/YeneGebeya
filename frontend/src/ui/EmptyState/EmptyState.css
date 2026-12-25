@@ -1,0 +1,44 @@
+.yg-empty-state {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: var(--yg-space-8) var(--yg-space-4);
+  text-align: center;
+  font-family: var(--yg-font-family);
+}
+
+.yg-empty-state__icon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  margin-bottom: var(--yg-space-4);
+  border-radius: var(--yg-radius-pill);
+  background: var(--yg-giveaway-bg);
+  color: var(--yg-giveaway-text);
+}
+
+.yg-empty-state__title {
+  margin: 0;
+  color: var(--yg-text);
+  font-size: var(--yg-font-size-lg);
+  line-height: 1.25;
+}
+
+.yg-empty-state__description {
+  margin: var(--yg-space-2) 0 0;
+  color: var(--yg-text-secondary);
+  line-height: 1.5;
+}
+
+.yg-empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--yg-space-3);
+  width: 100%;
+  margin-top: var(--yg-space-5);
+}

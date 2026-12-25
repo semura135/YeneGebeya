@@ -1,0 +1,101 @@
+.yg-form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--yg-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--yg-font-family);
+}
+
+.yg-form-field__label {
+  color: var(--yg-text);
+  font-size: var(--yg-font-size-md);
+  font-weight: var(--yg-font-weight-semibold);
+  line-height: 1.35;
+}
+
+.yg-form-field__required {
+  color: var(--yg-text-secondary);
+  font-size: var(--yg-font-size-sm);
+  font-weight: var(--yg-font-weight-normal);
+}
+
+.yg-form-field__control {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--yg-control-height-md);
+  padding: var(--yg-space-3) var(--yg-space-4);
+  border: var(--yg-border-width) solid var(--yg-border-field);
+  border-radius: var(--yg-radius-md);
+  background: var(--yg-surface);
+  color: var(--yg-text);
+  outline: none;
+}
+
+textarea.yg-form-field__control {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+
+.yg-form-field__control::placeholder {
+  color: var(--yg-text-secondary);
+  opacity: 1;
+}
+
+.yg-form-field__control:focus-visible {
+  border-color: var(--yg-focus);
+  box-shadow: var(--yg-focus-ring);
+}
+
+.yg-form-field__control:disabled {
+  background: var(--yg-border-alt);
+  color: var(--yg-text-secondary);
+  cursor: not-allowed;
+}
+
+.yg-form-field--error .yg-form-field__control {
+  border-color: var(--yg-danger-text);
+}
+
+.yg-form-field__helper,
+.yg-form-field__error {
+  margin: 0;
+  font-size: var(--yg-font-size-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.yg-form-field__helper {
+  color: var(--yg-text-secondary);
+}
+
+.yg-form-field__error {
+  color: var(--yg-danger-text);
+  font-weight: var(--yg-font-weight-semibold);
+}
+
+.yg-form-field__choice,
+.yg-form-field__radio {
+  display: flex;
+  align-items: center;
+  gap: var(--yg-space-3);
+  min-width: 0;
+  color: var(--yg-text);
+  cursor: pointer;
+}
+
+.yg-form-field__choice input,
+.yg-form-field__radio input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  accent-color: var(--yg-primary);
+}
+
+.yg-form-field__radio-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--yg-space-3);
+}

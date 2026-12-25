@@ -1,0 +1,94 @@
+.yg-layout {
+  min-width: 0;
+  min-height: 100dvh;
+  background: var(--yg-page);
+  color: var(--yg-text);
+  font-family: var(--yg-font-family);
+}
+
+.yg-layout__skip-link {
+  position: fixed;
+  z-index: 100;
+  top: var(--yg-space-2);
+  left: var(--yg-space-2);
+  transform: translateY(-200%);
+  padding: var(--yg-space-3) var(--yg-space-4);
+  border-radius: var(--yg-radius-sm);
+  background: var(--yg-text);
+  color: #ffffff;
+  font-weight: var(--yg-font-weight-bold);
+}
+
+.yg-layout__skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid var(--yg-focus);
+  outline-offset: 2px;
+}
+
+.yg-layout__header {
+  min-width: 0;
+  padding: var(--yg-space-4);
+  background: var(--yg-surface);
+}
+
+.yg-layout__navigation {
+  min-width: 0;
+  border-bottom: var(--yg-border-width) solid var(--yg-border);
+  background: var(--yg-surface);
+}
+
+.yg-layout__main {
+  min-width: 0;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--yg-space-4);
+  overflow-wrap: anywhere;
+}
+
+.yg-layout__bottom-navigation {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  min-width: 0;
+  min-height: 4.75rem;
+  border-top: var(--yg-border-width) solid var(--yg-border);
+  background: var(--yg-surface);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.yg-layout:has(.yg-layout__bottom-navigation) .yg-layout__main {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+.yg-layout--admin {
+  background: var(--yg-surface);
+}
+
+.yg-layout--admin .yg-layout__header,
+.yg-layout--admin .yg-layout__bottom-navigation {
+  background: var(--yg-text);
+  color: #ffffff;
+  border-color: var(--yg-text);
+}
+
+.yg-layout--admin .yg-layout__navigation {
+  background: var(--yg-text);
+  color: #ffffff;
+  border-color: var(--yg-text);
+}
+
+@media (min-width: 48rem) {
+  .yg-layout__main {
+    max-width: 72rem;
+  }
+
+  .yg-layout__bottom-navigation {
+    position: static;
+  }
+
+  .yg-layout:has(.yg-layout__bottom-navigation) .yg-layout__main {
+    padding-bottom: var(--yg-space-4);
+  }
+}

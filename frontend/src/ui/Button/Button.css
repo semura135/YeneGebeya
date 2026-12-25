@@ -1,0 +1,107 @@
+.yg-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--yg-space-2);
+  min-width: 0;
+  max-width: 100%;
+  border: var(--yg-border-width) solid transparent;
+  border-radius: var(--yg-radius-pill);
+  font-family: var(--yg-font-family);
+  font-weight: var(--yg-font-weight-bold);
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.yg-button--small {
+  min-height: var(--yg-control-height-sm);
+  padding: var(--yg-space-2) var(--yg-space-4);
+  font-size: var(--yg-font-size-sm);
+}
+
+.yg-button--medium {
+  min-height: var(--yg-control-height-md);
+  padding: var(--yg-space-3) var(--yg-space-5);
+  font-size: var(--yg-font-size-md);
+}
+
+.yg-button--large {
+  min-height: var(--yg-control-height-lg);
+  padding: var(--yg-space-4) var(--yg-space-6);
+  font-size: var(--yg-font-size-lg);
+}
+
+.yg-button--primary,
+.yg-button--destructive {
+  background: var(--yg-primary);
+  color: #ffffff;
+  border-color: var(--yg-primary);
+}
+
+.yg-button--primary:hover,
+.yg-button--destructive:hover {
+  background: var(--yg-primary-hover);
+  border-color: var(--yg-primary-hover);
+}
+
+.yg-button--secondary {
+  background: var(--yg-text);
+  color: #ffffff;
+  border-color: var(--yg-text);
+}
+
+.yg-button--outline {
+  background: var(--yg-surface);
+  color: var(--yg-text);
+  border-color: var(--yg-border-field);
+}
+
+.yg-button--ghost {
+  background: transparent;
+  color: var(--yg-text-secondary);
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.yg-button:focus-visible {
+  outline: none;
+  box-shadow: var(--yg-focus-ring);
+  border-color: var(--yg-focus);
+}
+
+.yg-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.yg-button--full {
+  width: 100%;
+}
+
+.yg-button__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.yg-button__spinner {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  border: 2px solid rgb(255 255 255 / 55%);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: yg-spin 700ms linear infinite;
+}
+
+@keyframes yg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
