@@ -10,6 +10,7 @@ export default function GiveawayPanel({
   viewerActions,
   accessToken,
   authenticated = false,
+  onLogin,
   isOwner = Boolean(viewerActions?.isOwner),
   isSelectedRecipient = Boolean(viewerActions?.isSelectedRecipient),
 }) {
@@ -137,7 +138,7 @@ export default function GiveawayPanel({
       <Card>
         <strong>Interested in this giveaway?</strong>
         <p>Sign in to express interest.</p>
-        <Button type="button" disabled>
+        <Button type="button" onClick={onLogin} disabled={!onLogin}>
           I'm interested
         </Button>
       </Card>

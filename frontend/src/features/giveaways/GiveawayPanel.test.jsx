@@ -1,39 +1,14 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-jest.mock("../../ui", () => {
-  function Button({ children, loading, ...props }) {
-    return (
-      <button disabled={loading || props.disabled} {...props}>
-        {loading ? "Loading..." : children}
-      </button>
-    );
-  }
-  function Badge({ children }) {
-    return <span>{children}</span>;
-  }
-  function Card({ children }) {
-    return <article>{children}</article>;
-  }
-  function FormField({ label, name, value, onChange, error, helperText }) {
-    return (
-      <label>
-        {label}
-        <textarea name={name} value={value} onChange={onChange} />
-        {helperText ? <span>{helperText}</span> : null}
-        {error ? <span role="alert">{error}</span> : null}
-      </label>
-    );
-  }
-  function EmptyState({ title, description }) {
-    return (
-      <section>
-        <h2>{title}</h2>
-        <p>{description}</p>
-      </section>
-    );
-  }
-  return { Button, Badge, Card, FormField, EmptyState };
-});
+jest.mock("../../ui/ui.css", () => ({}));
+jest.mock("../../ui/tokens.css", () => ({}));
+jest.mock("../../ui/Button/Button.css", () => ({}));
+jest.mock("../../ui/Badge/Badge.css", () => ({}));
+jest.mock("../../ui/Card/Card.css", () => ({}));
+jest.mock("../../ui/FormField/FormField.css", () => ({}));
+jest.mock("../../ui/EmptyState/EmptyState.css", () => ({}));
+jest.mock("../../ui/Modal/Modal.css", () => ({}));
+jest.mock("../../ui/Layout/Layout.css", () => ({}));
 jest.mock("./GiveawayInterestList.css", () => ({}));
 jest.mock("./GiveawayPanel.css", () => ({}));
 jest.mock("./api", () => ({
