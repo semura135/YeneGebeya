@@ -1,0 +1,52 @@
+:root {
+  --yg-page: #faf7f2;
+  --yg-surface: #ffffff;
+  --yg-primary: #b4411f;
+  --yg-primary-hover: #963516;
+  --yg-text: #1b1b1f;
+  --yg-text-secondary: #5b5b63;
+  --yg-border: #e4ded3;
+  --yg-border-alt: #ece7dc;
+  --yg-border-field: #cfc8bb;
+  --yg-giveaway-bg: #ddf1ea;
+  --yg-giveaway-text: #0b5f4f;
+  --yg-sale-bg: #e3ecf8;
+  --yg-sale-text: #315b98;
+  --yg-exchange-bg: #ffefd0;
+  --yg-exchange-bg-alt: #fff7e6;
+  --yg-exchange-text: #5a3d00;
+  --yg-danger-bg: #fbe3e0;
+  --yg-danger-text: #9e2f23;
+  --yg-focus: #315b98;
+
+  --yg-font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --yg-font-size-xs: 0.75rem;
+  --yg-font-size-sm: 0.875rem;
+  --yg-font-size-md: 1rem;
+  --yg-font-size-lg: 1.25rem;
+  --yg-font-size-xl: 1.75rem;
+  --yg-font-size-2xl: 2.25rem;
+  --yg-font-weight-normal: 400;
+  --yg-font-weight-medium: 500;
+  --yg-font-weight-semibold: 600;
+  --yg-font-weight-bold: 700;
+
+  --yg-space-1: 0.25rem;
+  --yg-space-2: 0.5rem;
+  --yg-space-3: 0.75rem;
+  --yg-space-4: 1rem;
+  --yg-space-5: 1.25rem;
+  --yg-space-6: 1.5rem;
+  --yg-space-8: 2rem;
+  --yg-border-width: 1px;
+  --yg-radius-sm: 0.5rem;
+  --yg-radius-md: 0.75rem;
+  --yg-radius-lg: 1.25rem;
+  --yg-radius-pill: 999px;
+  --yg-shadow-none: none;
+  --yg-shadow-modal: 0 1.25rem 3rem rgb(27 27 31 / 22%);
+  --yg-focus-ring: 0 0 0 3px rgb(49 91 152 / 28%);
+  --yg-control-height-sm: 2.25rem;
+  --yg-control-height-md: 2.75rem;
+  --yg-control-height-lg: 3.5rem;
+}

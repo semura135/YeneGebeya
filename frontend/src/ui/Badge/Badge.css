@@ -1,0 +1,60 @@
+.yg-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  border-radius: var(--yg-radius-pill);
+  font-family: var(--yg-font-family);
+  font-weight: var(--yg-font-weight-bold);
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+.yg-badge--small {
+  min-height: 1.5rem;
+  padding: var(--yg-space-1) var(--yg-space-2);
+  font-size: var(--yg-font-size-xs);
+}
+
+.yg-badge--medium {
+  min-height: 1.875rem;
+  padding: var(--yg-space-2) var(--yg-space-3);
+  font-size: var(--yg-font-size-sm);
+}
+
+.yg-badge--sale {
+  background: var(--yg-sale-bg);
+  color: var(--yg-sale-text);
+}
+
+.yg-badge--giveaway {
+  background: var(--yg-giveaway-bg);
+  color: var(--yg-giveaway-text);
+}
+
+.yg-badge--exchange,
+.yg-badge--pending,
+.yg-badge--reserved {
+  background: var(--yg-exchange-bg);
+  color: var(--yg-exchange-text);
+}
+
+.yg-badge--accepted,
+.yg-badge--completed {
+  background: var(--yg-giveaway-bg);
+  color: var(--yg-giveaway-text);
+}
+
+.yg-badge--rejected,
+.yg-badge--closed,
+.yg-badge--danger {
+  background: var(--yg-danger-bg);
+  color: var(--yg-danger-text);
+}
+
+.yg-badge--neutral {
+  background: var(--yg-surface);
+  color: var(--yg-text-secondary);
+  border: var(--yg-border-width) solid var(--yg-border-alt);
+}

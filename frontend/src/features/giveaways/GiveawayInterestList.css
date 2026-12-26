@@ -1,0 +1,59 @@
+.giveaway-interest-list {
+  display: grid;
+  gap: var(--yg-space-3);
+  min-width: 0;
+}
+
+.giveaway-interest-list__items {
+  display: grid;
+  gap: var(--yg-space-3);
+}
+
+.giveaway-interest-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yg-space-3);
+  min-width: 0;
+}
+
+.giveaway-interest-list__person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.giveaway-interest-list__person strong {
+  color: var(--yg-text);
+}
+
+.giveaway-interest-list__person p {
+  margin: var(--yg-space-2) 0 0;
+  color: var(--yg-text-secondary);
+  white-space: pre-wrap;
+}
+
+.giveaway-interest-list__error {
+  margin: 0;
+  padding: var(--yg-space-3);
+  border: var(--yg-border-width) solid var(--yg-danger-text);
+  border-radius: var(--yg-radius-md);
+  color: var(--yg-danger-text);
+  overflow-wrap: anywhere;
+}
+
+.giveaway-interest-list__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--yg-space-3);
+}
+
+@media (max-width: 360px) {
+  .giveaway-interest-list__row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .giveaway-interest-list__actions {
+    grid-template-columns: 1fr;
+  }
+}
