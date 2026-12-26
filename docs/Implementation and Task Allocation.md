@@ -1,15 +1,11 @@
 # Implementation and Task Allocation: Community Marketplace Platform
 
-CoSc 3091, Group Two, AAU. Audience: Codex (or any coding agent) and the 8 team members. Source of truth for requirements is the SRS (FR-/NFR- IDs). This brief tells you HOW to build it and WHO builds what.
-
 ## 0. How to use this document
 
 - You are working as ONE named owner at a time. Only edit files inside that owner’s module folders (section 4) unless a task says otherwise.
 - Never change a table, schema or service signature owned by someone else. Open a GitHub issue tagged `contract-change` instead.
 - Every task lists its requirement IDs. Implement exactly those, with the acceptance criteria from the SRS, and write the tests listed.
 - If something is ambiguous, follow section 2 (Binding decisions). If still unclear, stop and ask; do not invent behavior.
-
-Schedule (as of Dec 20, 2026): Alpha target Dec 20. Testing Dec 21 to 27. Release candidate Dec 31. Submit Jan 6, 2027.
 
 ## 1. Product and stack
 
@@ -24,14 +20,14 @@ Web app where users sell, give away, or exchange items, with private messaging, 
 | Local development | Docker Compose to run the local stack. Team members should install Docker Desktop or Docker Engine with the Compose plugin. |
 | Planned deployment | Vercel for the frontend and Render for the backend. This is the current plan and may be reconsidered as deployment constraints and requirements become clearer. |
 
-The production database and image-storage hosting choices will be confirmed during deployment planning. The deployment plan may change if provider limits, availability, cost, or other constraints affect the project.
+The shared development and integration database is currently hosted on Render. The production database host and service tier are still to be confirmed. The deployment plan may change if provider limits, availability, cost, or other constraints affect the project.
 
-Out of scope (do not build): payments, delivery, WebSockets (use polling), email or SMS, valuation, recommendations, native apps, multi-party exchanges.
+Out of scope (do not build): payments, delivery, WebSockets (use polling), email or SMS, valuation, recommendations, native apps, multi-party exchanges. We will proceed to these and other selected features in phase II
 
 ## 2. Binding decisions (resolve open issues; change only via Solomon)
 
-1. **Area** is a fixed list in table `areas`, seeded by Solomon: Addis Ababa sub-cities (Addis Ketema, Akaki Kality, Arada, Bole, Gulele, Kirkos, Kolfe Keraniyo, Lemi Kura, Lideta, Nifas Silk-Lafto, Yeka) plus AAU campuses (Sidist Kilo, 6 Kilo, 5 Kilo, 4 Kilo, Sefereselam, Lideta, Tikur Ambessa, Commerce, Yared School of Music, and FBE). Users and listings reference `area_id`. (OI-02)
-2. **Images**: local volume in dev; Cloudflare R2 Standard in production behind `storage.save(file) -> path` and `storage.url(path)` in `core/storage.py`. Its current free allowance is 10 GB-month, enough for the SRS's estimated 3 GB pilot requirement; Solomon must configure the account and bucket before Dec 20. (OI-03)
+1. **Area** is a fixed list in table `areas`
+2. **Images**: local volume in dev; Cloudflare R2 Standard in production behind `storage.save(file) -> path` and `storage.url(path)` in `core/storage.py`. Its current free allowance is 10 GB-month, enough for the SRS's estimated 3 GB pilot requirement; Solomon must configure the account and bucket before production deployment. (OI-03)
 3. **Exchange completion needs both parties’ confirmation.** Each side sets its confirm flag; when both are true the proposal becomes Completed. Either party may Cancel while Accepted. (OI-04)
 4. **In-app notifications are a Must** (a minimal list plus unread count). Every “inform the user” in the SRS means a call to `notify()`.
 5. **Reserved listings cannot be set back to Available manually.** Only the giveaway cancel flow or exchange cancel flow may do that, through `set_listing_status`.
@@ -89,29 +85,15 @@ Layer rules inside a module:
 - `service.py`: business rules. The only file other modules may import from.
 - Other modules may read another module’s tables (foreign keys, joins) but must NEVER write to them. Call that module’s service function.
 
-## 5. Database schema (Solomon creates the initial Alembic migration for all tables)
+## 5. Database schema
 
-All ids are integer primary keys. All timestamps are UTC `timestamptz`. Soft-deleted rows use `removed = true`.
+`database/schema.sql` is the initial PostgreSQL DDL baseline. The initial Alembic revision is `backend/alembic/versions/20261220_0001_initial_schema.py`; it has been applied to the shared Render development database. The SQL file defines 15 application tables and the `user_activity` view. The SRS lists 13 logical product entities; `areas` and `admin_actions` are supporting tables in the physical schema.
 
-| Table | Owner | Columns |
-| --- | --- | --- |
-| `areas` | Natnael | id, name (unique), active |
-| `categories` | Natnael | id, name (unique), active |
-| `users` | Natnael | id, full\_name, display\_name, email (unique), password\_hash, photo\_path, bio (300), area\_id FK, role (`user`/`admin`), status (`active`/`suspended`), suspension\_reason, created\_at |
-| `reports` | Natnael | id, reporter\_id FK, target\_type (`listing`/`user`/`post`/`comment`), target\_id, reason (`spam`/`prohibited_item`/`scam_fraud`/`offensive`/`other`), details (500), status (`open`/`resolved`/`dismissed`), handled\_by FK, action\_taken, handled\_at, created\_at |
-| `admin_actions` | Natnael | id, admin\_id FK, action, target\_type, target\_id, reason, created\_at |
-| `listings` | Simretemedhn | id, owner\_id FK, title (100), description (2000), category\_id FK, condition (`new`/`like_new`/`good`/`fair`), type (`sale`/`giveaway`/`exchange`), price numeric(12,2) null, wanted\_description (500) null, area\_id FK, status (`available`/`reserved`/`unavailable`), closed\_reason null, removed bool, created\_at, updated\_at |
-| `listing_images` | Simretemedhn | id, listing\_id FK, file\_path, thumb\_path, display\_order |
-| `giveaway_interests` | Semira | id, listing\_id FK, user\_id FK, note (300), selected bool, created\_at; unique (listing\_id, user\_id) |
-| `exchange_proposals` | Zufan | id, target\_listing\_id FK, proposer\_id FK, message (500), status (`pending`/`accepted`/`rejected`/`withdrawn`/`closed`/`completed`/`cancelled`), proposer\_confirmed bool, owner\_confirmed bool, created\_at, updated\_at |
-| `exchange_offer_items` | Zufan | proposal\_id FK, listing\_id FK; composite PK |
-| `conversations` | Yostina | id, user\_a\_id, user\_b\_id (always a < b), listing\_id FK null, last\_message\_at; unique (user\_a\_id, user\_b\_id, listing\_id) |
-| `messages` | Yostina | id, conversation\_id FK, sender\_id FK, body (2000), sent\_at, read\_at null |
-| `notifications` | Yostina | id, recipient\_id FK, type, link, read bool, created\_at |
-| `posts` | Kedist | id, author\_id FK, body (2000), image\_path null, removed bool, created\_at |
-| `comments` | Kedist | id, author\_id FK, listing\_id null, post\_id null (CHECK exactly one set), body (500), removed bool, created\_at |
+The SQL file is the source for table names, column types, defaults, foreign keys, constraints, indexes, triggers, and the view. It also records module ownership. The schema uses integer identity keys for `areas` and `categories`, bigint identity keys for user and activity records, `timestamptz` timestamps, and soft deletion for public content where specified.
 
-Indexes: listings (status, type, category\_id, area\_id, created\_at desc), listings full-text or trigram on title and description, messages (conversation\_id, sent\_at), notifications (recipient\_id, read), reports (status, created\_at).
+Treat the initial migration and its SQL baseline as immutable after application. Schema changes require a new Alembic revision and a `contract-change` issue when they affect an owned table or shared service contract. Apply migrations with `python -m alembic upgrade head` from `backend/`.
+
+The Python setup files for the database connection and Alembic migrations (`backend/app/core/database.py`, `backend/alembic/env.py`, and the migration revision) are an initial working setup. Solomon will improve them as part of the shared foundation and integration work. Other members can focus on their assigned tasks and do not need to refactor these files.
 
 ## 6. State machines (enforce in services, never in the UI only)
 
@@ -136,25 +118,11 @@ Indexes: listings (status, type, category\_id, area\_id, created\_at desc), list
 
 ## 8. API contract
 
-Base path `/api/v1`. JSON. Lists use `?page=1&page_size=20`. Auth routes marked (U) need `require_user`, (A) need `require_admin`, (O) need ownership checked in the service.
+[`docs/openapi.json`](openapi.json) is the authoritative OpenAPI 3.1 contract. It defines paths and methods, parameters, request and response bodies, status codes, bearer authentication, and the shared error envelope. The base path is `/api/v1`; list endpoints use `page` and `page_size` where specified. The contract is reviewed with the feature owners and changed through a reviewed PR. Do not maintain a second endpoint list here.
 
-**users (Natnael)** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout` (U), `GET /users/{id}` (public, no email), `GET /me` (U), `PUT /me` (U), `PUT /me/password` (U), `GET /areas`, `GET /categories`
+Feature ownership follows section 3: Natnael owns users and admin; Simretemedhn owns listings; Lawgaw owns marketplace; Semira owns giveaways; Zufan owns exchanges; Yostina owns messaging and notifications; Kedist owns social features. Each owner implements their assigned operations from the OpenAPI contract and checks ownership and roles on the server. The business state rules in sections 6 and 7 still apply.
 
-**listings (Simretemedhn)** `POST /listings` (U), `PUT /listings/{id}` (O), `DELETE /listings/{id}` (O), `POST /listings/{id}/images` (O), `DELETE /listings/{id}/images/{image_id}` (O), `POST /listings/{id}/status` (O; allowed: mark sold, withdraw, available to unavailable only), `GET /me/listings` (U)
-
-**marketplace (Lawgaw)** `GET /listings` (public; params `q`, `category_id`, `condition`, `type`, `area_id`, `page`), `GET /listings/{id}` (public detail: images, fields, owner card, plus `viewer_actions` flags the frontend uses to render the right action panel)
-
-**giveaways (Semira)** `POST /listings/{id}/interest` (U), `DELETE /listings/{id}/interest` (U), `GET /listings/{id}/interests` (O), `POST /listings/{id}/select-recipient` (O, body `user_id`), `POST /listings/{id}/handover` (O), `POST /listings/{id}/cancel-selection` (O)
-
-**exchanges (Zufan)** `POST /exchanges` (U; body target\_listing\_id, offered\_listing\_ids 1..5, message), `GET /exchanges?box=sent|received` (U), `GET /exchanges/{id}` (U, participants only), `POST /exchanges/{id}/accept|reject|withdraw|confirm|cancel` (participant rules per FR-EX)
-
-**messaging (Yostina)** `POST /conversations` (U; body listing\_id; get-or-create), `GET /conversations` (U), `GET /conversations/{id}/messages?after_id=` (U, participants only; marks read), `POST /conversations/{id}/messages` (U), `GET /notifications` (U), `POST /notifications/{id}/read` (U), `POST /notifications/read-all` (U), `GET /notifications/unread-count` (U)
-
-**social (Kedist)** `GET /listings/{id}/comments`, `POST /listings/{id}/comments` (U), `DELETE /comments/{id}` (author, or listing owner for listing comments), `GET /posts`, `POST /posts` (U), `DELETE /posts/{id}` (author), `GET /posts/{id}/comments`, `POST /posts/{id}/comments` (U)
-
-**admin (Natnael)** `POST /reports` (U), `GET /admin/reports?status=open` (A), `POST /admin/reports/{id}/remove|dismiss` (A), `POST /admin/users/{id}/suspend|reinstate` (A), `POST|PUT /admin/categories`, `GET /admin/actions` (A)
-
-Polling: the client fetches `GET /conversations/{id}/messages?after_id=<last>` every 10 s or less while a conversation is open, and `unread-count` every 30 s.
+The frontend client is generated from `docs/openapi.json` as part of S5. Polling behavior is defined by the contract and SRS; while a conversation is open, fetch new messages every 10 seconds or less and the unread count every 30 seconds.
 
 ## 9. Frontend rules
 
@@ -167,92 +135,102 @@ Polling: the client fetches `GET /conversations/{id}/messages?after_id=<last>` e
 
 ## 10. Task allocation
 
-Each task: ID, owner, deliverable, requirement IDs, depends on. Tests are part of every task (at least one automated test per Must requirement, NFR-MA-02).
+Each task has an ID, an owner, a clear result, and any task it depends on. Coding tasks must include the tests required by the SRS. Design and documentation tasks must leave a reviewable design or document.
+
+**Already complete:** the 16-page Figma design set is in `frontend/src/pages/pages_png/`. It is a shared project input, not an assigned team task.
 
 ### Solomon: foundation and integration
 
 | ID | Task | Depends on |
 | --- | --- | --- |
-| S1 | Repo, `docker-compose.yml`, `.env.example`, README, lint and CI config, `AGENTS.md` pointing here | none |
-| S2 | `core/`: config, DB session, error format, `tx.py`, storage stub, CORS | S1 |
-| S3 | Full SQLAlchemy models and initial Alembic migration for all tables in section 5 | S1 |
-| S4 | `seed.py`: areas, categories, one admin, demo users and listings | S3 |
-| S5 | Stub routers returning fake data with final Pydantic schemas for every endpoint in section 8 (agree schemas with each owner first), OpenAPI export, generated frontend client | S2, S3 |
-| S6 | Weekly integration, deployment (alpha Dec 20), HTTPS, daily backups and a tested restore (NFR-RE-02), uptime check (NFR-AV-01), local Docker fallback (NFR-AV-03) | all |
+| S1 | **Complete:** set up the repository layout, local Docker setup, example settings, README, agent guidance, and CI workflow | none |
+| S2 | Set up shared backend basics: application settings, database connection, standard error messages, transaction helper, local image storage, and browser access settings | S1 |
+| S3 | **Complete:** define the agreed database tables and create and apply the first migration | S1 |
+| S4 | Add starter data: areas, categories, one admin account, demo users, and demo listings | S3 |
+| S5 | Review the published OpenAPI contract with each owner, provide temporary endpoints, and generate the frontend API client | S2, S3 |
+| S6 | Bring the parts together; deploy the alpha; set up HTTPS, daily database backups and a restore rehearsal, an uptime check, and a local Docker demo fallback | all feature and shared-service tasks |
 
 ### Natnael: users and admin
 
 | ID | Task | Requirements | Depends on |
 | --- | --- | --- | --- |
-| N1 | Registration, password rules, login, logout, JWT, suspension check on every request | FR-UM-01..04, 09, NFR-SE-01/02/07 | S2, S3 |
-| N2 | `require_user` and `require_admin`; publish early, everyone depends on it | NFR-SE-03 | N1 |
-| N3 | Profiles, public profile (no email), password change, activity counts from `closed_reason` | FR-UM-05..08, NFR-PR-01/02 | N2 |
-| N4 | Areas and categories endpoints, admin category management | FR-AD-07 | N2 |
-| N5 | Reports, admin queue, remove, dismiss, suspend, reinstate, admin action log, `<ReportButton>` | FR-AD-01..06, 08 | N2 |
-| N6 | Frontend: register, login, profile, edit profile, admin pages | all above | S5, Semira UI |
+| N1 | Build sign-up, sign-in, and sign-out; require passwords of at least 8 characters with a letter and a number; expire tokens after 24 hours; after 5 failed logins in 15 minutes, block login for 15 minutes; block suspended accounts | FR-UM-01..04, 09, NFR-SE-01/02/07 | S2, S3 |
+| N2 | Check every protected request on the server: the user must be signed in, own the item, or be an admin as appropriate. Publish these shared checks early | NFR-SE-03 | N1 |
+| N3 | Let users view and edit profiles, change passwords, and see activity counts; never show email on public profiles | FR-UM-05..08, NFR-PR-01/02 | N2 |
+| N4 | Let the app show areas and categories, and let admins manage categories | FR-AD-07 | N2 |
+| N5 | Let users submit reports; give admins a report queue and actions to remove content, dismiss reports, suspend or reinstate users, and view the action log; add the report entry point | FR-AD-01..06, 08 | N2 |
+| N6 | Build the sign-up/sign-in, profile editing, and admin screens, including the report form | FR-UM-01..09, FR-AD-01..08 | N1-N5, S5, D1 |
 
 ### Simretemedhn: listings
 
 | ID | Task | Requirements | Depends on |
 | --- | --- | --- | --- |
-| L1 | Listing create, edit (not type), delete (soft, with cascade rules from decision 7), field validation per type | FR-LM-01..03, 05, 06, 08 | N2 |
-| L2 | Image upload, validation, resizing, thumbnails, random names | FR-LM-04, NFR-PE-03, SE-05 | S2 |
-| L3 | `set_listing_status()` with row lock and state machine; publish early | FR-LM-07 | S3 |
-| L4 | Owner endpoint for sold or withdrawn | FR-LM-07, decision 6 | L3 |
-| L5 | Frontend: create and edit listing form (fields change with type), image uploader, My listings | all above | S5, Semira UI |
+| L1 | Let owners create, edit, and hide/remove listings. Check fields for each listing type. Removing a listing must also close affected interests and offers and notify their users; do not permanently erase the listing | FR-LM-01..03, 05, 06, 08 | N2 |
+| L2 | Allow 1 to 5 images per listing; reject unsupported file types, a sixth image, or a file over 5 MB. Resize images to at most 1280 px on the long side, make previews no larger than 100 KB, and use random stored names | FR-LM-04, NFR-PE-03, NFR-SE-05 | S2 |
+| L3 | Provide the shared, safe way to change a listing between Available, Reserved, and Unavailable; publish it early | FR-LM-07 | S3 |
+| L4 | Let an owner mark a sale as sold or withdraw an available listing | FR-LM-07, decision 6 | L3 |
+| L5 | Build the create/edit listing form, image uploader, and My Listings screen. Use the same form for new and edited listings, with fields that match the listing type | FR-LM-01..08 | L1-L4, S5, D1 |
 
 ### Lawgaw: marketplace and SRS
 
 | ID | Task | Requirements | Depends on |
 | --- | --- | --- | --- |
-| M1 | Browse (Available only, newest first, 20 per page), keyword search, filters | FR-MP-01, 02, 05, NFR-PE-02 | L1 |
-| M2 | Listing detail endpoint with `viewer_actions` | FR-MP-03, 04, 07 | L1 |
-| M3 | Frontend: home and browse, filters, detail page shell with slots, guest redirect | FR-MP-01..07 | S5, Semira UI |
-| M4 | SRS revisions from the review (category list, survey limitations note, NFR scale mismatch, measurable NFR wording, filters to Must) | none | none |
+| M1 | Show available listings, newest first, 20 per page; add keyword search and combined filters | FR-MP-01, 02, 05, NFR-PE-02 | L1 |
+| M2 | Return listing details, the owner summary, images, and which actions the current visitor may take | FR-MP-03, 04, 07 | L1 |
+| M3 | Build the home/browse and listing detail screens, connect the filter screen, and return guests to the listing after sign-in | FR-MP-01..07 | M1, M2, S5, D1 |
+| M4 | Finish and review the SRS updates: initial categories, survey limitations, performance targets, and filters marked Must | none | none |
 
 ### Semira: design system and giveaways
 
 | ID | Task | Requirements | Depends on |
 | --- | --- | --- | --- |
-| D1 | Figma prototype and `src/ui/` component library; publish before others build screens | NFR-US-02/04 | none |
-| G1 | Giveaway interest, withdraw, owner list | FR-GA-01, 02, 06, 07 | L1 |
-| G2 | Select recipient (uses `set_listing_status` and `notify` in one transaction), handover, cancel selection | FR-GA-03..05, BR-03/04 | L3, Y2 |
-| G3 | Frontend `<GiveawayPanel>` and interest list | all above | M3 |
+| D1 | Build shared buttons, forms, cards, badges, dialogs, and layout components from the completed Figma design | NFR-US-02/04 | none (design complete) |
+| G1 | Let users show and withdraw interest in a giveaway; let its owner see interested users | FR-GA-01, 02, 06, 07 | L1 |
+| G2 | Let an owner choose a recipient, hand over the item, or cancel the choice. Keep the listing and notification updates together so they succeed or fail as one action | FR-GA-03..05, BR-03/04 | L3, Y2 |
+| G3 | Build the giveaway panel and interest list, including the selected-recipient, handover, and cancel states | FR-GA-01..07 | G1-G2, M3 |
 
 ### Zufan: exchanges and QA
 
 | ID | Task | Requirements | Depends on |
 | --- | --- | --- | --- |
-| E1 | Propose with validations (own, available, 1..5 items, not own listing) | FR-EX-01, 02 | L1 |
-| E2 | Accept (single transaction, locks, closes competing proposals), reject, withdraw | FR-EX-04..06, BR-03/04 | L3, Y2 |
-| E3 | Both-party confirm to complete, cancel | FR-EX-07 | E2 |
-| E4 | Sent and received lists and detail | FR-EX-03 | E1 |
-| E5 | Frontend `<ExchangePanel>`, propose picker, My proposals | all above | M3 |
-| E6 | Test plan, Postman collection, concurrency test (two simultaneous accepts, one wins), defect tracking, UAT script and scoring sheet | NFR-US-01, NFR-RE-03 | continuous |
+| E1 | Let a user offer 1 to 5 of their own available listings for another user's available exchange listing; reject invalid or self-directed offers | FR-EX-01, 02 | L1 |
+| E2 | Let the listing owner accept or reject an offer, and let its sender withdraw it. When accepted, reserve all involved listings and close competing offers together | FR-EX-04..06, BR-03/04 | L3, Y2 |
+| E3 | Let both people confirm the handover before marking the exchange complete; either person can cancel while it is accepted | FR-EX-07 | E2 |
+| E4 | Show each user's sent and received offers, the listings involved, and each offer's status | FR-EX-03 | E1 |
+| E5 | Build the exchange panel, offer form, and My Exchanges screen | FR-EX-01..07 | E1-E4, M3 |
+| E6 | Prepare the test and user-trial plan, API examples, a test for two owners accepting at once, defect tracking, and a scoring sheet | NFR-US-01, NFR-RE-03 | none; continues throughout the project |
 
 ### Yostina: messaging and notifications
 
 | ID | Task | Requirements | Depends on |
 | --- | --- | --- | --- |
-| Y1 | Conversations (get-or-create per pair and listing), messages, read state, unread counts, participants-only access | FR-MP-07, FR-SI-01, 02, 04 | N2 |
-| Y2 | `notify()` and notification endpoints; publish early | FR-SI-09 | S3 |
-| Y3 | Polling endpoint with `after_id`, suspended-user handling | FR-SI-03 | Y1 |
-| Y4 | Frontend: messages screens, `<MessageSellerButton>`, notification list and badge | all above | S5, Semira UI |
+| Y1 | Let two users start or reopen one conversation per listing, exchange messages, and see read/unread counts. Only the two participants may view it | FR-MP-07, FR-SI-01, 02, 04 | N2 |
+| Y2 | Add the shared way to notify a user and the notification list/read actions; publish it early | FR-SI-09 | S3 |
+| Y3 | Let an open conversation check for new messages every 10 seconds or less; apply account suspension checks | FR-SI-03 | Y1 |
+| Y4 | Build the message list and conversation screens, message-seller button, notification list, and unread badge | FR-MP-07, FR-SI-01..04, 09 | Y1-Y3, S5, D1 |
 
 ### Kedist: social, docs, coordination
 
 | ID | Task | Requirements | Depends on |
 | --- | --- | --- | --- |
-| K1 | Listing comments and delete rules | FR-SI-05 | L1 |
-| K2 | Posts, feed, post comments | FR-SI-06..08 | N2 |
-| K3 | Frontend `<CommentsSection>` and feed page | all above | M3 |
-| K4 | Task board, weekly minutes, risk register, UAT recruiting (5 to 10 students), reconcile function points (333 FP) with the plan’s size estimate, final report | none | none |
+| K1 | Let users comment on listings and delete their own comments; let listing owners remove comments on their listings | FR-SI-05 | L1 |
+| K2 | Let users publish and remove their own posts, browse the feed, and comment on posts | FR-SI-06..08 | N2 |
+| K3 | Build the listing comments and community feed screens, including the post composer, optional image, and post comment thread | FR-SI-05..08 | K1-K2, M3 |
+| K4 | Keep the task board, meeting notes, and risk list up to date; recruit 5 to 10 UAT students; reconcile the 333 function-point estimate with the project plan; prepare the final report | none | none |
+
+The page inventory in `frontend/src/pages/README.md` lists additional states that the relevant feature owners should include in their screens; these do not require another Figma task.
 
 ## 11. Build order
 
-1. **Phase 1 (now to Dec 20):** S1, S2, S3, S5, D1, N1, N2, L3, Y2 first (everyone depends on these). Then N3, L1, L2, M1, M2. Deploy alpha Dec 20.
-2. **Phase 2:** G1..G2, E1..E4, Y1, Y3, K1, and all frontend tasks.
-3. **Phase 3 (Dec 21 to 27):** testing, defect fixing, UAT, performance and security checks. No new features after Dec 20 (critical fixes only).
+The arrows below mean “finish the item on the left before starting the item on the right.” Tasks in the same group can proceed at the same time when their listed dependencies are met.
+
+1. **Already complete:** S1 (common repository setup), S3 (initial database schema and migration), and the shared Figma design.
+2. **Start in parallel:** Solomon continues S2. Kedist can continue K4; Zufan can start E6; Lawgaw can review M4; Semira can start D1 because the Figma design is complete.
+3. **After S2 and S3:** Solomon starts S5 and S4; Natnael starts N1. After S3 alone, Simretemedhn can start L3 and Yostina can start Y2. S5 requires agreeing with each owner on what each API receives and returns.
+4. **After N1:** Natnael publishes N2. After N2, Natnael can do N3-N5, Simretemedhn can do L1, Yostina can do Y1, and Kedist can do K2. Simretemedhn can also do L2 after S2. These can proceed in parallel.
+5. **After L1:** Lawgaw can do M1 and M2; Semira can do G1; Zufan can do E1; Kedist can do K1. Simretemedhn can do L4 after L3. Semira's G2 and Zufan's E2 can start after both L3 and Y2.
+6. **Frontend work:** M3 waits for M1, M2, S5, and D1. N6 waits for N1-N5, S5, and D1. L5 waits for L1-L4, S5, and D1. G3 waits for G1-G2 and M3; E5 waits for E1-E4 and M3; Y4 waits for Y1-Y3, S5, and D1; K3 waits for K1-K2 and M3.
+7. **Integration and release:** Solomon coordinates S6 after the feature and shared-service tasks are integrated. Zufan continues E6 testing and user-trial preparation throughout the work.
 
 If time runs short, cut in this order: FR-AD-08 dashboard, post and feed (FR-SI-06..08), listing comments, activity counts, then FR-SI-09 extras beyond the minimal list. Never cut a Must.
 
@@ -262,7 +240,7 @@ If time runs short, cut in this order: FR-AD-08 dashboard, post and feed (FR-SI-
 - The PR receives the assigned backup review listed in section 3.
 - Meets the SRS acceptance criteria for every listed requirement ID.
 - Tests written and passing (Pytest or Jest), lint clean.
-- OpenAPI output matches section 8; no schema change without an issue.
+- Backend routes match `docs/openapi.json`; no schema change without an issue.
 - Migration included if the schema changed (one migration at a time, never edit merged ones, rebase before generating).
 - No secrets in the repo, input validated server-side, ownership or role check on every protected endpoint.
 

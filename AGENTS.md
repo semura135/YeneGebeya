@@ -3,7 +3,8 @@
 ## Source documents
 
 - `docs/SRS Document.md` is the functional and non-functional requirements baseline.
-- `docs/Implementation and Task Allocation (Codex Brief).md` defines the build approach, ownership, API contracts, and binding decisions. Where it resolves an SRS open issue, follow the brief and update the SRS through the assigned documentation task.
+- `docs/Implementation and Task Allocation.md` defines the build approach, ownership, API contracts, and binding decisions. Where it resolves an SRS open issue, follow the brief and update the SRS through the assigned documentation task.
+- `docs/openapi.json` is the authoritative API path, method, request, response, and authentication contract. Keep the implementation brief's API section as guidance, not a competing endpoint list.
 
 ## Team workflow
 

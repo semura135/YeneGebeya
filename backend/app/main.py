@@ -8,6 +8,7 @@ app = FastAPI(title="YeneGebeya API", version="0.1.0")
 app.include_router(listings_router, prefix="/api/v1")
 app.include_router(messaging_router, prefix="/api/v1")
 
+
 @app.get("/health", tags=["health"])
 def health_check() -> dict[str, str]:
     return {"status": "ok"}

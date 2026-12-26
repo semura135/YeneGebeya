@@ -4,7 +4,7 @@ A mobile-first community marketplace for AAU students to sell, give away, or exc
 
 ## Project status
 
-This repository contains the initial development scaffold. Feature implementation is not in place yet. The [SRS](docs/SRS%20Document.md) is the requirements source of truth. The [implementation brief](docs/Implementation%20and%20Task%20Allocation%20(Codex%20Brief).md) defines the build approach, task ownership, API contract, and binding decisions.
+This repository contains the initial development scaffold. Feature implementation is not in place yet. The [SRS](docs/SRS%20Document.md) is the requirements source of truth. The [implementation brief](docs/Implementation%20and%20Task%20Allocation.md) defines the build approach, task ownership, and binding decisions. The API contract is in [docs/openapi.json](docs/openapi.json).
 
 ## Planned stack
 
@@ -39,7 +39,10 @@ frontend/
     features/              Feature-specific frontend code
     pages/                 Page components
     app/                   Application shell and routing
-docs/                      SRS and implementation brief
+docs/                      SRS, implementation brief, and API contract
+  openapi.json             Authoritative API contract
+database/
+  schema.sql               Initial PostgreSQL schema baseline
 ```
 
 ## Development
@@ -48,9 +51,10 @@ docs/                      SRS and implementation brief
 
 1. Copy `.env.example` to `.env` and set local values for `POSTGRES_PASSWORD` and `JWT_SECRET_KEY`.
 2. Start the services with `docker compose up --build`.
-3. Open the frontend at `http://localhost:5173`; the API health endpoint is `http://localhost:8000/health`.
+3. Apply the initial schema to the local database with `docker compose run --rm api python -m alembic upgrade head`.
+4. Open the frontend at `http://localhost:5173`; the API health endpoint is `http://localhost:8000/health`.
 
-The API currently exposes only a health endpoint. Feature routes and database migrations are added in their assigned tasks. Do not commit `.env` or real credentials.
+The API currently exposes only a health endpoint; feature routes are still being implemented. The initial database schema and Alembic migration are in place. The shared Render development database has the initial migration applied; production database hosting remains subject to the deployment decision. Do not commit `.env` or real credentials.
 
 
 
