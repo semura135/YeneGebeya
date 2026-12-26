@@ -14,16 +14,15 @@ os.environ.setdefault(
     TEST_DATABASE_URL or "postgresql+psycopg://test@localhost/test",
 )
 
-from fastapi import Header
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, inspect, text
-from sqlalchemy.engine import Engine
-from sqlalchemy.orm import Session
+from fastapi import Header  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import create_engine, inspect, text  # noqa: E402
+from sqlalchemy.engine import Engine  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
 
-from app.core.database import _database_url, get_db
-from app.main import app
-from app.modules.listings.integration import current_user
-
+from app.core.database import _database_url, get_db  # noqa: E402
+from app.main import app  # noqa: E402
+from app.modules.listings.integration import current_user  # noqa: E402
 
 SCHEMA_SQL = Path(__file__).resolve().parents[5] / "database" / "schema.sql"
 
@@ -101,9 +100,7 @@ def make_user(db: Session) -> Callable[..., int]:
         name = display_name or f"User {tag[:8]}"
 
         area_id = db.execute(
-            text(
-                "INSERT INTO areas (name) VALUES (:name) RETURNING id"
-            ),
+            text("INSERT INTO areas (name) VALUES (:name) RETURNING id"),
             {"name": f"user-area-{tag[:12]}"},
         ).scalar_one()
 
@@ -150,21 +147,17 @@ def make_giveaway(
         tag = uuid4().hex[:12]
 
         area_id = db.execute(
-            text(
-                "INSERT INTO areas (name) VALUES (:name) RETURNING id"
-            ),
+            text("INSERT INTO areas (name) VALUES (:name) RETURNING id"),
             {"name": f"listing-area-{tag}"},
         ).scalar_one()
 
         category_id = db.execute(
-            text(
-                "INSERT INTO categories (name) VALUES (:name) RETURNING id"
-            ),
+            text("INSERT INTO categories (name) VALUES (:name) RETURNING id"),
             {"name": f"category-{tag}"},
         ).scalar_one()
 
-        actual_owner = owner_id if owner_id is not None else make_user(
-            "Giveaway Owner"
+        actual_owner = (
+            owner_id if owner_id is not None else make_user("Giveaway Owner")
         )
 
         return db.execute(

@@ -118,8 +118,10 @@ def express_interest(
                 GiveawayInterest.user_id == user_id,
             )
         )
+
         if existing is not None:
-            raise AlreadyExpressedInterest()
+            raise AlreadyExpressedInterest() from None
+
         raise
 
     notify(
@@ -150,7 +152,9 @@ def withdraw_interest(
     )
 
     if interest is None:
-        raise InvalidGiveawayAction("You have not expressed interest in this giveaway.")
+        raise InvalidGiveawayAction(
+            "You have not expressed interest in this giveaway."
+        )
 
     if interest.selected or listing.status == "reserved":
         raise InvalidGiveawayAction(
